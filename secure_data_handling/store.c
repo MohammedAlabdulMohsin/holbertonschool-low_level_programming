@@ -10,9 +10,12 @@ void store_init(store_t *st)
 
 static node_t *node_create(session_t *s)
 {
-	node_t *n = (node_t *)malloc(sizeof(*n));
+	node_t *n;
+
+	n = (node_t *)malloc(sizeof(*n));
 	if (!n)
 		return NULL;
+
 	n->sess = s;
 	n->next = NULL;
 	return n;
@@ -20,7 +23,8 @@ static node_t *node_create(session_t *s)
 
 int store_add(store_t *st, session_t *s)
 {
-	node_t *n, *cur;
+	node_t *n;
+	node_t *cur;
 
 	if (!st || !s || !s->id)
 		return 0;
@@ -33,9 +37,8 @@ int store_add(store_t *st, session_t *s)
 	}
 
 	n = node_create(s);
-	if (!n) {
+	if (!n)
 		return 0;
-	}
 
 	n->next = st->head;
 	st->head = n;
@@ -55,12 +58,14 @@ session_t *store_get(store_t *st, const char *id)
 			return cur->sess;
 		cur = cur->next;
 	}
+
 	return NULL;
 }
 
 int store_delete(store_t *st, const char *id, session_t **out)
 {
-	node_t *cur, *prev;
+	node_t *cur;
+	node_t *prev;
 
 	if (!st || !id)
 		return 0;
@@ -75,10 +80,12 @@ int store_delete(store_t *st, const char *id, session_t **out)
 			else
 				st->head = cur->next;
 
-			if (out)
+			if (out) {
 				*out = cur->sess;
+			} else {
+				session_destroy(cur->sess);
+			}
 
-			session_destroy(cur->sess);
 			free(cur);
 			return 1;
 		}
@@ -91,7 +98,8 @@ int store_delete(store_t *st, const char *id, session_t **out)
 
 void store_destroy(store_t *st)
 {
-	node_t *cur, *next;
+	node_t *cur;
+	node_t *next;
 
 	if (!st)
 		return;
@@ -99,12 +107,10 @@ void store_destroy(store_t *st)
 	cur = st->head;
 	while (cur) {
 		next = cur->next;
-
 		session_destroy(cur->sess);
-
 		free(cur);
-
 		cur = next;
 	}
+
 	st->head = NULL;
 }
