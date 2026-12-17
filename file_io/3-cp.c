@@ -1,7 +1,7 @@
 #include "main.h"
 
 /**
- * _strlen_err - computes length of an error string
+ * _strlen_err - computes length of a string
  * @s: string to measure
  *
  * Return: number of bytes before null terminator
@@ -54,6 +54,28 @@ void close_fd(int fd)
 }
 
 /**
+ * write_all - writes all count bytes to a file descriptor
+ * @fd: destination file descriptor
+ * @buf: source buffer
+ * @count: number of bytes to write
+ *
+ * Return: 0 on success, or -1 on failure
+ */
+static int write_all(int fd, const char *buf, ssize_t count)
+{
+	ssize_t total = 0, w;
+
+	while (total < count)
+	{
+		w = write(fd, buf + total, count - total);
+		if (w <= 0)
+			return (-1);
+		total += w;
+	}
+	return (0);
+}
+
+/**
  * copy_content - copies bytes from fd_from to fd_to using a 1024-byte buffer
  * @fd_from: source file descriptor
  * @fd_to: destination file descriptor
@@ -63,13 +85,12 @@ void close_fd(int fd)
 static void copy_content(int fd_from, int fd_to,
 		const char *from_name, const char *to_name)
 {
-	ssize_t r_bytes, w_bytes;
+	ssize_t r_bytes;
 	char buf[1024];
 
 	while ((r_bytes = read(fd_from, buf, sizeof(buf))) > 0)
 	{
-		w_bytes = write(fd_to, buf, r_bytes);
-		if (w_bytes == -1 || w_bytes != r_bytes)
+		if (write_all(fd_to, buf, r_bytes) == -1)
 		{
 			close_fd(fd_from);
 			close_fd(fd_to);
