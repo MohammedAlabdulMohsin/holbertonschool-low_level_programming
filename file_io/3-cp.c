@@ -103,7 +103,7 @@ int main(int ac, char **av)
 
 	if (ac != 3)
 	{
-		write(STDERR_FILENO, "Usage: cp file_from file_to\n", 29);
+		write(STDERR_FILENO, "Usage: cp file_from file_to", 28);
 		exit(97);
 	}
 	fd_from = open(av[1], O_RDONLY);
